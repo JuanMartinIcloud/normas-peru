@@ -6,7 +6,8 @@ import { Aviso } from "./errores";
 // - Un usuario puede conectar su propia clave de API de Gemini. Se guarda CIFRADA y nunca se vuelve a mostrar
 //   (solo sus 4 ultimos caracteres).
 // - Lo que se procesa con su clave se guarda a su nombre y solo se le muestra a el.
-// - La llave de cifrado (LLAVE_PRIVADA) esta en Vercel, no en la base de datos. La crea la tarea «Configurar Vercel».
+// - La llave de cifrado (LLAVE_PRIVADA) esta en Vercel, no en la base de datos. La crea la tarea «Llave de Mi IA en
+//   normas-peru» del repositorio normas-jmsr.
 
 let listo = false;
 export async function asegurarTablas() {
