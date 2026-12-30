@@ -335,3 +335,23 @@ a.kpi .t { text-decoration: underline; }
 
 /* Usuario y boton "Salir", arriba a la derecha en todas las paginas */
 .sesion-barra { max-width: 1100px; margin: 0 auto; padding: 8px 16px 0; text-align: right; color: var(--suave); font-size: 0.9rem; }
+
+/* Normas derogadas y modificadas: recuadro bajo cada norma (rojo = derogada, ocre = en parte, verde = modificada,
+   azul = deroga o modifica a otras) */
+.derog { border-left: 4px solid #3d6a8f; background: #e3eef7; border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; }
+.derog.total { border-color: #9b2c4b; background: #f7e4ec; }
+.derog.parcial { border-color: #9a5b3c; background: #fbe9e0; }
+.derog.modif { border-color: #2d6e50; background: #e0f0e9; }
+.derog strong { display: block; margin-bottom: 2px; }
+.derog.total > strong:first-child { color: #9b2c4b; }
+.derog.parcial > strong:first-child { color: #9a5b3c; }
+.derog.modif > strong:first-child { color: #2d6e50; }
+.derog ul { margin: 2px 0 6px; padding-left: 18px; }
+.derog li { margin: 4px 0; }
+.derog-det { color: var(--suave); }
+.derog-cita { color: var(--suave); font-style: italic; font-size: 0.85rem; }
+.derog-nota { color: var(--suave); font-size: 0.85rem; }
+.derog-aviso { margin: 10px 0; }
+
+/* Mi IA */
+.angosto-medio { max-width: 760px; }

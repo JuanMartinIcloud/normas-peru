@@ -99,14 +99,24 @@ export async function verificarUsuario(usuario, clave) {
   return u;
 }
 
+// Contraseña legible en la base de datos (columna usuarios.clave_visible), pedido del administrador: si olvida una
+// contraseña, la puede ver en la base de datos. Se guarda cada vez que el administrador crea o cambia una.
+let claveVisibleLista = false;
+export async function columnaClaveVisible() {
+  if (claveVisibleLista) return;
+  await consultar(`ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS clave_visible TEXT`);
+  claveVisibleLista = true;
+}
+
 export async function crearUsuario({ usuario, nombre, clave, rol = "editor" }) {
   const u = String(usuario || "").trim().toLowerCase();
   if (!/^[a-z0-9._@-]{3,60}$/.test(u)) throw new Aviso("El usuario debe tener de 3 a 60 letras, números, punto, guion o @.");
   if (String(clave || "").length < 8) throw new Aviso("La contraseña debe tener al menos 8 caracteres.");
   const hash = await cifrarClave(clave);
+  await columnaClaveVisible();
   await consultar(
-    `INSERT INTO usuarios (usuario, nombre, clave_hash, rol) VALUES ($1, $2, $3, $4)`,
-    [u, String(nombre || "").trim() || u, hash, rol === "admin" ? "admin" : "editor"]
+    `INSERT INTO usuarios (usuario, nombre, clave_hash, rol, clave_visible) VALUES ($1, $2, $3, $4, $5)`,
+    [u, String(nombre || "").trim() || u, hash, rol === "admin" ? "admin" : "editor", String(clave)]
   );
 }
 

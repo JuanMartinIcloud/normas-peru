@@ -1,5 +1,5 @@
 import { Aviso, mensajeError } from "../../../../lib/errores";
-import { usuarioActual, crearUsuario, cifrarClave } from "../../../../lib/auth";
+import { usuarioActual, crearUsuario, cifrarClave, columnaClaveVisible } from "../../../../lib/auth";
 import { consultar } from "../../../../lib/db";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,10 @@ export async function POST(request) {
       await consultar(`UPDATE usuarios SET activo = $2 WHERE id = $1`, [Number(c.id), Boolean(c.activo)]);
     } else if (c.accion === "clave") {
       if (String(c.clave || "").length < 8) throw new Aviso("La contraseña debe tener al menos 8 caracteres.");
-      await consultar(`UPDATE usuarios SET clave_hash = $2 WHERE id = $1`, [Number(c.id), await cifrarClave(c.clave)]);
+      await columnaClaveVisible();
+      await consultar(`UPDATE usuarios SET clave_hash = $2, clave_visible = $3 WHERE id = $1`, [
+        Number(c.id), await cifrarClave(c.clave), String(c.clave),
+      ]);
     } else {
       throw new Aviso("Acción desconocida.");
     }

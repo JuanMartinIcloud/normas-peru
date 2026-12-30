@@ -25,7 +25,7 @@ export default async function LayoutPrivado({ children }) {
   return (
     <>
       <div className="sesion-barra">
-        {u.nombre || u.usuario} · <BotonSalir />
+        {u.nombre || u.usuario} · <a href="/cuenta">Mi IA</a> · <BotonSalir />
       </div>
       {children}
     </>
