@@ -181,6 +181,17 @@ def main():
         c.rollback()
         anotar("FALLA", "Monitoreo", f"no se pudo comprobar ({type(e).__name__}: {str(e)[:120]})")
 
+    # Normas derogadas y modificadas (src/derogaciones.py): avance de la revision
+    try:
+        (revisadas, total, derog, enlazadas, desde) = uno("""SELECT (SELECT count(*) FROM derogacion_revision), (SELECT count(*) FROM normas),
+                   (SELECT count(*) FROM derogaciones), (SELECT count(*) FROM derogaciones WHERE derogada_id IS NOT NULL),
+                   (SELECT min(fecha) FROM derogacion_revision)""")
+        anotar("INFO", "Normas derogadas y modificadas", f"{revisadas} de {total} normas revisadas (desde {desde}); "
+               f"{derog} derogaciones y modificaciones encontradas, {enlazadas} enlazadas a la norma")
+    except Exception as e:  # noqa: BLE001
+        c.rollback()
+        anotar("INFO", "Normas derogadas y modificadas", f"no se pudo consultar ({type(e).__name__})")
+
     # Resumen diario de ayer
     try:
         anotar("OK" if uno("SELECT 1 FROM resumenes WHERE fecha = %s", (ayer,)) else "FALLA", "Resumen diario", f"{ayer}")

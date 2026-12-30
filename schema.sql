@@ -259,3 +259,40 @@ ALTER TABLE proyectos_ley ADD COLUMN IF NOT EXISTS rubro_ia BOOLEAN NOT NULL DEF
 -- momento en que los Flash lo revisaron (NULL = todavia no).
 ALTER TABLE analisis ADD COLUMN IF NOT EXISTS segunda_en TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS idx_analisis_segunda ON analisis (fecha DESC) WHERE segunda_en IS NULL AND relevante;
+
+-- ---------------------------------------------------------------------------
+-- Etapa 17: normas derogadas y modificadas (src/derogaciones.py). La IA lee lo que dicen las normas
+-- («Derógase…», «Déjese sin efecto…», «Modifícase…») y anota que norma derogan o modifican, si es total o
+-- parcial, que articulos y por que. No es fuente oficial: la web lo dice y recomienda confirmar en el SPIJ.
+-- alcance: total | parcial (derogaciones) | modificacion
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS derogaciones (
+    id              BIGSERIAL PRIMARY KEY,
+    norma_id        BIGINT  NOT NULL,          -- la norma que deroga o modifica (normas.id)
+    fecha           DATE    NOT NULL,          -- su fecha de publicacion
+    derogada_id     BIGINT,                    -- la norma derogada o modificada, si esta en el sistema
+    derogada_tipo   TEXT,
+    derogada_numero TEXT,
+    derogada_cita   TEXT,
+    alcance         TEXT    NOT NULL,
+    articulos       TEXT,
+    accion          TEXT,
+    reemplazo       TEXT,                      -- que la reemplaza, o que cambio
+    motivo          TEXT,
+    cita            TEXT,                      -- frase literal
+    modelo          TEXT,
+    creado_en       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_derog_derogada ON derogaciones (derogada_id) WHERE derogada_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_derog_norma ON derogaciones (norma_id);
+CREATE TABLE IF NOT EXISTS derogacion_revision (
+    norma_id    BIGINT PRIMARY KEY,
+    fecha       DATE    NOT NULL,
+    candidata   BOOLEAN NOT NULL DEFAULT FALSE,
+    lectura     TEXT,
+    revisado_en TIMESTAMPTZ NOT NULL DEFAULT now(),
+    version     SMALLINT NOT NULL DEFAULT 2
+);
+CREATE INDEX IF NOT EXISTS idx_derog_rev_fecha ON derogacion_revision (fecha);
+CREATE INDEX IF NOT EXISTS idx_normas_numero_clave ON normas
+    (regexp_replace(upper(regexp_replace(numero, '\s+y\s+.*$', '', 'i')), '[^0-9A-Z]', '', 'g'));

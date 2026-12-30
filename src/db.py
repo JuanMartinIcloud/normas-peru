@@ -46,6 +46,8 @@ _ETAPAS = [
                                      WHERE table_schema = 'public' AND table_name = 'proyectos_ley' AND column_name = 'rubro_ia')"""),
     ("-- Etapa 16:", """SELECT EXISTS (SELECT 1 FROM information_schema.columns
                                      WHERE table_schema = 'public' AND table_name = 'analisis' AND column_name = 'segunda_en')"""),
+    ("-- Etapa 17:", """SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+                                     AND table_name = 'derogacion_revision' AND column_name = 'version')"""),
 ]
 
 

@@ -1,0 +1,62 @@
+name: Normas derogadas (IA)
+
+# Busca que normas derogan a otras («Derógase…», «Déjese sin efecto…») y las enlaza (src/derogaciones.py).
+# Lo lanza el programador de tareas cada madrugada (modo diario); tambien se puede lanzar a mano.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "diario | contar (sin IA, solo cuenta) | prueba (un rango de fechas, muestra lo encontrado)"
+        required: false
+        default: "diario"
+      desde:
+        description: "Para prueba: desde (AAAA-MM-DD)"
+        required: false
+        default: ""
+      hasta:
+        description: "Para prueba: hasta (AAAA-MM-DD)"
+        required: false
+        default: ""
+      max_consultas:
+        description: "Maximo de consultas a la IA"
+        required: false
+        default: "200"
+
+concurrency:
+  group: derogaciones
+  cancel-in-progress: false
+
+jobs:
+  derogaciones:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: bash src/reintentar.sh pip install -r requirements.txt
+      - name: Revisar derogaciones
+        env:
+          DATABASE_URL: ${{ secrets.TEXTOS_URL_4 }}
+          TEXTOS_URL_2: ${{ secrets.TEXTOS_URL_2 }}
+          TEXTOS_URL_3: ${{ secrets.TEXTOS_URL_3 }}
+          TEXTOS_URL_5: ${{ secrets.TEXTOS_URL_5 }}
+          TEXTOS_URL_6: ${{ secrets.TEXTOS_URL_6 }}
+          TEXTOS_URL_7: ${{ secrets.TEXTOS_URL_7 }}
+          TEXTOS_URL_8: ${{ secrets.TEXTOS_URL_8 }}
+          TEXTOS_URL_9: ${{ secrets.TEXTOS_URL_9 }}
+          TEXTOS_URL_10: ${{ secrets.TEXTOS_URL_10 }}
+          TEXTOS_URL_11: ${{ secrets.TEXTOS_URL_11 }}
+          TEXTOS_URL_12: ${{ secrets.TEXTOS_URL_12 }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODO: ${{ inputs.modo || 'diario' }}
+          DESDE: ${{ inputs.desde }}
+          HASTA: ${{ inputs.hasta }}
+          MAX: ${{ inputs.max_consultas || '200' }}
+        run: |
+          set -o pipefail
+          python src/derogaciones.py "$MODO" $DESDE $HASTA --max-consultas "$MAX" --max-minutos 130 2>&1 | tee salida.log
+          grep -E "^(Normas|Derogaciones|Termino|Historia|Quedan|Muestra|Estimado)" salida.log | while IFS= read -r l; do echo "::notice::${l:0:900}"; done
